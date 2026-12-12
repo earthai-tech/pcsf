@@ -12,16 +12,9 @@ name: Publish
 #   git tag v0.1.0 && git push origin v0.1.0
 # The tag must match that version.
 #
-# Uploads use PyPI trusted publishing: GitHub gives each upload job
-# a short-lived OpenID Connect token, and no API token is stored in
-# the repository. On pypi.org and on test.pypi.org, the publishing
-# settings of the project pcsf name this publisher:
-#   owner          earthai-tech
-#   repository     pcsf
-#   workflow       publish.yml
-#   environment    pypi       (testpypi on test.pypi.org)
-# Renaming this file or an environment breaks the uploads until the
-# publisher is edited on PyPI to match.
+# Uploads use API tokens stored as repository secrets:
+#   TEST_PYPI_API_TOKEN  (https://test.pypi.org)
+#   PYPI_API_TOKEN       (https://pypi.org)
 
 on:
   push:
@@ -110,9 +103,6 @@ jobs:
     environment:
       name: testpypi
       url: https://test.pypi.org/project/pcsf/${{ needs.build.outputs.version }}/
-    permissions:
-      # the OpenID Connect token of trusted publishing
-      id-token: write
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -121,6 +111,7 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           repository-url: https://test.pypi.org/legacy/
+          password: ${{ secrets.TEST_PYPI_API_TOKEN }}
           # a re-run of the same tag does not fail on TestPyPI
           skip-existing: true
 
@@ -155,11 +146,11 @@ jobs:
     environment:
       name: pypi
       url: https://pypi.org/project/pcsf/${{ needs.build.outputs.version }}/
-    permissions:
-      id-token: write
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          password: ${{ secrets.PYPI_API_TOKEN }}
