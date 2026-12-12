@@ -6,6 +6,12 @@ version (`FORMAT_VERSION`), documented in `spec/`.
 
 ## [Unreleased]
 
+### Changed
+- Releases are uploaded to TestPyPI and PyPI with trusted
+  publishing (OpenID Connect) instead of the API tokens
+  `TEST_PYPI_API_TOKEN` and `PYPI_API_TOKEN`; the publisher is
+  described at the top of `.github/workflows/publish.yml`.
+
 ## [0.1.0] — 2026-11-11
 
 First release of pcsf as a standalone package: the reference
